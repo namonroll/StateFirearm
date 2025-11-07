@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <title>Gun Data Chart</title>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container">
+      <nav class="site-nav">
+        <ul class="nav-list">
+          <li><a href="/">首頁</a></li>
+          <li><a href="/boxplot">箱型圖</a></li>
+          <li><a href="/stack">堆疊圖</a></li>
+          <li><a href="/linechart">折線圖</a></li>
+          <li><a href="/barchart">長條圖</a></li>
+          <li><a href="/sunburst">旭日圖</a></li>
+          <li><a href="/map">地圖</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="intro-container">
+    <h2>美國各州槍枝交易數量分析</h2>
+
+    <p>本專案主要使用兩套核心資料集：</p>
+    <div class="item-list">
+      <div class="item">
+        <strong>NICS FBI 背景審查資料</strong>：涵蓋 <em>2000 年至 2025 年 4 月</em>，
+        每州每月的背景檢查次數（包括 <code>total_unadjusted</code> 與 <code>total_adjusted</code>），
+        可用來分析槍枝購買趨勢。
+      </div>
+      <div class="item">
+        <strong>CDC 槍枝死亡率資料（2022 年）</strong>：引用 CDC 提供的各州
+        「每十萬人死亡率」，可搭配其他圖表比較槍枝購買與致命事件的地區差異。
+      </div>
+    </div>
+
+    <p>
+      根據 <a href="https://www.thetrace.org/2020/08/gun-sales-estimates/" target="_blank">The Trace </a>
+      的統計，截至 2025 年 4 月，美國單月槍枝交易約 120 萬起；2022 年全年交易預估達 1,600 萬起。
+    </p>
+
+    <p>
+      CDC 2022 年報告指出，全美約有 48,204 人死於槍枝暴力，致死率約為每 10 萬人 14.0 人。
+    </p>
+
+    <p>本專案整合多種視覺化工具來呈現這些數據：</p>
+    <ul>
+      <p><strong>互動地圖</strong>：展示各州背景審查與購槍估算的時間演變</p>
+      <p><strong>折線圖</strong>：揭示整體與區域趨勢</p>
+      <p><strong>旭日圖 / 堆疊圖/長條圖</strong>：視覺化州別與槍枝類型分布</p>
+      <p><strong>箱型圖</strong>：比較各州在 2022 年的死亡率、購買量與其他因素</p>
+    </ul>
+  </main>
+</body>
+</html>

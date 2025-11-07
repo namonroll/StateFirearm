@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2022 美國各州槍枝販售比例</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* 淺灰色背景 */
+            color: #334155; /* 深灰色文字 */
+            min-height: 100vh; /* 確保 body 至少佔據整個視窗高度 */
+            display: flex; /* 使用 flexbox 讓內容可以動態調整 */
+            flex-direction: column; /* 垂直排列子元素 */
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex-grow: 1; /* 讓 container 能夠擴展以填滿可用空間 */
+            display: flex; /* NEW: 使用 flexbox 讓 container 內部內容垂直堆疊 */
+            flex-direction: column; /* NEW: 垂直排列 container 內部子元素 */
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 0.75rem; /* 大圓角 */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); /* 輕微陰影 */
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background-color: #4f46e5; /* 紫色 */
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca; /* 較深的紫色 */
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        .btn-secondary {
+            background-color: #e2e8f0; /* 淺藍灰色 */
+            color: #475569;
+        }
+        .btn-secondary:hover {
+            background-color: #cbd5e1; /* 較深的淺藍灰色 */
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        select {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #cbd5e1;
+            background-color: white;
+            color: #334155;
+            appearance: none; /* 移除原生下拉箭頭 */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.5em;
+        }
+        select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+        #chart {
+            /* 移除固定的 height，讓 plotly 自動根據數據計算高度 */
+            /* height: 600px; */
+            flex-grow: 1; /* NEW: 讓 chart div 能夠擴展以填充其父容器的可用空間 */
+        }
+        @media (max-width: 768px) {
+            .flex-col-mobile {
+                flex-direction: column;
+            }
+            .flex-col-mobile > * {
+                margin-bottom: 0.75rem;
+                width: 100%; /* 使按鈕和選單在小螢幕上佔滿寬度 */
+            }
+            .flex-col-mobile > *:last-child {
+                margin-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <header class="site-header">
+    <div class="container">
+      <nav class="site-nav">
+        <ul class="nav-list">
+          <li><a href="/">首頁</a></li>
+          <li><a href="/boxplot">箱型圖</a></li>
+          <li><a href="/stack">堆疊圖</a></li>
+          <li><a href="/linechart">折線圖</a></li>
+          <li><a href="/barchart">長條圖</a></li>
+          <li><a href="/sunburst">旭日圖</a></li>
+          <li><a href="/map">地圖</a></li>
+        </ul>
+      </nav>
+    </div>
+    </header>
+    <div class="container py-8">
+        <h1 class="text-4xl font-bold text-center mb-8 text-gray-800">2022 美國各州槍枝販售比例分析</h1>
+
+        <div class="card mb-6">
+            <div class="flex flex-col-mobile md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4">
+                <label for="state-select" class="font-semibold text-lg text-gray-700">選擇視圖:</label>
+                <select id="state-select" class="w-full md:w-auto">
+                    <option value="all">所有州</option>
+                    <option value="United States">全國</option>
+                    {% for state in states %}
+                        {% if state != 'United States' %} {# 避免重複顯示 'United States' #}
+                            <option value="{{ state }}">{{ state }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                <button id="show-top-long" class="btn btn-secondary w-full md:w-auto">顯示短槍比例最高10州</button>
+                <button id="show-top-hand" class="btn btn-secondary w-full md:w-auto">顯示長槍比例最高10州</button>
+            </div>
+        </div>
+
+        <div class="card" style="flex-grow: 1;"> {# NEW: 讓包含圖表的卡片能夠擴展 #}
+            <div id="chart" class="w-full"></div>
+        </div>
+
+        <div class="card mt-6 text-center text-lg font-medium text-gray-700">
+            <p>2022 美國全國總長槍販售比例 (匯總各州數據): <span id="national-long-gun-ratio" class="font-bold text-blue-600"></span></p>
+            <p>2022 美國全國總短槍販售比例 (匯總各州數據): <span id="national-handgun-ratio" class="font-bold text-red-600"></span></p>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/stack.js') }}"></script>
+</body>
+</html>
